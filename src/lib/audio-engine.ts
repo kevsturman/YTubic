@@ -10,7 +10,11 @@ import { getLikedIdsSet } from "@/components/shared/like-buttons";
 import { toggleLiked } from "@/lib/like-actions";
 import { fetchRadio, fetchWatchQueueContinuation } from "@/lib/innertube/radio";
 import { prefetchStream, saveTrackMeta, streamUrlFor } from "@/lib/stream";
-import { AudioGraph, canSelectOutputDevice } from "@/lib/audio-graph";
+import {
+  AudioGraph,
+  canSelectContextOutputDevice,
+  canSelectOutputDevice,
+} from "@/lib/audio-graph";
 import { usePlaybackStore, type QueueTrack } from "@/lib/store/playback";
 import { eqGains, usePlaybackSettings } from "@/lib/store/playback-settings";
 import { usePremiumStore } from "@/lib/store/premium";
@@ -649,8 +653,14 @@ export function useAudioEngine() {
       })),
     );
   const outputDeviceId = usePlaybackSettings((s) => s.outputDeviceId);
+  // WebKit can only move <audio> elements between devices, not an
+  // AudioContext, so selecting a device must not build the graph there —
+  // otherwise playback would silently stay on the system default.
   const wantsGraph =
-    eqEnabled || monoAudio || normalizeVolume || outputDeviceId !== "";
+    eqEnabled ||
+    monoAudio ||
+    normalizeVolume ||
+    (outputDeviceId !== "" && canSelectContextOutputDevice());
   useEffect(() => {
     const g = wantsGraph ? ensureGraph() : graphRef.current;
     if (!g) return;
@@ -668,8 +678,10 @@ export function useAudioEngine() {
   ]);
 
   // Output device. Once the graph exists the context is what renders, so
-  // the sink is set there; before that, on the elements themselves. A
-  // device that has gone away rejects and playback stays on the default.
+  // the sink is set there; before that, on the elements themselves. On
+  // WebKit the context has no sink support, so selecting a device keeps
+  // the graph off (see `wantsGraph` above). A device that has gone away
+  // rejects and playback stays on the default.
   useEffect(() => {
     if (!canSelectOutputDevice()) return;
     const g = graphRef.current;

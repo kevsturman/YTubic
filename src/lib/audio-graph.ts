@@ -6,7 +6,9 @@ import { EQ_BANDS } from "@/lib/store/playback-settings";
  *   element(s) -> head -> 9 x BiquadFilter -> mono -> [compressor] -> destination
  *
  * Built lazily by the audio engine the first time the equaliser, mono,
- * normalisation or a non-default output device is switched on. Once an
+ * normalisation or a non-default output device is switched on (the last
+ * only where the AudioContext can move sinks — WebKit cannot, so there
+ * the elements keep rendering). Once an
  * element is attached through `createMediaElementSource` it can never be
  * detached, so the graph is a one-way door: everything after that plays
  * through here, and every stage is transparent while its setting is off.
@@ -141,5 +143,18 @@ export function canSelectOutputDevice(): boolean {
   return (
     typeof HTMLMediaElement !== "undefined" &&
     "setSinkId" in HTMLMediaElement.prototype
+  );
+}
+
+/**
+ * Whether the AudioContext itself can move to another output device.
+ * Chromium and Firefox can; WebKit (Safari 18.4+, and therefore WKWebView
+ * on macOS) only supports `HTMLMediaElement.setSinkId`. On WebKit the
+ * engine must keep playback on the elements when a device is selected.
+ */
+export function canSelectContextOutputDevice(): boolean {
+  return (
+    typeof AudioContext !== "undefined" &&
+    "setSinkId" in AudioContext.prototype
   );
 }

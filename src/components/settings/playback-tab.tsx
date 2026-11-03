@@ -27,7 +27,10 @@ import {
   type BackButtonMode,
   type EqPreset,
 } from "@/lib/store/playback-settings";
-import { canSelectOutputDevice } from "@/lib/audio-graph";
+import {
+  canSelectContextOutputDevice,
+  canSelectOutputDevice,
+} from "@/lib/audio-graph";
 import { cn } from "@/lib/utils";
 
 /**
@@ -380,7 +383,7 @@ function EqBand({
 /* Output device                                                       */
 /* ------------------------------------------------------------------ */
 
-/** Only devices Chromium lets us name (and therefore select). */
+/** Only devices the webview lets us name (and therefore select). */
 function listOutputs(all: MediaDeviceInfo[]): MediaDeviceInfo[] {
   return all.filter(
     (d) =>
@@ -394,10 +397,13 @@ function listOutputs(all: MediaDeviceInfo[]): MediaDeviceInfo[] {
 function OutputDeviceRow() {
   const deviceId = usePlaybackSettings((s) => s.outputDeviceId);
   const setDeviceId = usePlaybackSettings((s) => s.setOutputDeviceId);
+  const dspOn = usePlaybackSettings(
+    (s) => s.eqEnabled || s.monoAudio || s.normalizeVolume,
+  );
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const unlockedRef = useRef(false);
 
-  // Chromium only names output devices (and only lets `setSinkId` pick
+  // Webviews only name output devices (and only let `setSinkId` pick
   // one) once the page has been granted media capture, so the list is
   // empty until `unlockLabels` below has run. It refreshes when
   // something is plugged in or unplugged.
@@ -439,7 +445,11 @@ function OutputDeviceRow() {
     <SettingRow
       icon={IconHeadphonesFilled}
       title="Output Device"
-      description="Where audio is sent when YTubic starts playing."
+      description={
+        deviceId !== "" && dspOn && !canSelectContextOutputDevice()
+          ? "macOS can only route to another speaker while EQ, mono audio and normalisation are off."
+          : "Where audio is sent when YTubic starts playing."
+      }
       control={
         <DropdownMenu
           onOpenChange={(open) => {
