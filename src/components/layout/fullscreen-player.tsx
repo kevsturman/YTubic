@@ -45,6 +45,7 @@ import { QueuePopover } from "@/components/layout/queue-panel";
 import { LyricsSourceButton } from "@/components/layout/lyrics-view";
 import { cn } from "@/lib/utils";
 import { useFullscreenStore } from "@/lib/store/fullscreen";
+import { useQueuePanelStore } from "@/lib/store/queue-panel";
 import { usePlaybackStore, currentTrack } from "@/lib/store/playback";
 import { useScrubStore } from "@/lib/store/scrub";
 import { useSettingsStore, type FullscreenLayout } from "@/lib/store/settings";
@@ -71,6 +72,13 @@ export function FullscreenPlayer() {
   useEffect(() => {
     if (open && !track) setOpen(false);
   }, [open, track, setOpen]);
+
+  // The side/bottom queue shares an open flag with the full-screen
+  // popover. Reset on entry and exit so opening this view doesn't
+  // inherit (or hand back) a queue that was left open in another slot.
+  useEffect(() => {
+    useQueuePanelStore.getState().setOpen(false);
+  }, [open]);
 
   return (
     <AnimatePresence>

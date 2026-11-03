@@ -25,7 +25,9 @@ import { WhatsNewDialog } from "@/components/layout/whats-new-dialog";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAudioEngine } from "@/lib/audio-engine";
+import { useGlobalShortcuts } from "@/lib/shortcuts";
 import { FullscreenPlayer } from "@/components/layout/fullscreen-player";
+import { ShortcutsDialog } from "@/components/layout/shortcuts-dialog";
 import { useCacheAutoClean } from "@/lib/cache-cleanup";
 import { usePlaybackNotifications } from "@/lib/playback-notifications";
 import { useLastfmScrobbler } from "@/lib/lastfm-scrobbler";
@@ -36,6 +38,7 @@ import { useWhatsNewOnUpdate } from "@/lib/store/whats-new";
 import { pickHighResThumbnail } from "@/components/shared/thumbnail";
 import { usePlaybackStore, currentTrack } from "@/lib/store/playback";
 import { useLayoutStore } from "@/lib/store/layout";
+import { useQueuePanelStore } from "@/lib/store/queue-panel";
 import { usePremiumStatusSync } from "@/lib/store/premium";
 import {
   useCloseBehaviorSync,
@@ -49,47 +52,6 @@ import {
   useSessionRefreshedListener,
 } from "@/lib/store/accounts";
 import { useSessionStatusListener } from "@/lib/store/session-status";
-
-function isEditableTarget(el: EventTarget | null): boolean {
-  if (!(el instanceof HTMLElement)) return false;
-  const tag = el.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
-  if (el.isContentEditable) return true;
-  return false;
-}
-
-function useGlobalShortcuts() {
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented) return;
-      if (isEditableTarget(e.target)) return;
-      // Space toggles playback — but only when focus is NOT on an
-      // interactive control, so a button/link the user tabbed to still
-      // activates on Space. (Tab is no longer blocked window-wide; that
-      // previously killed all keyboard navigation, including in dialogs.)
-      if (e.key === " " || e.code === "Space") {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        const t = e.target as HTMLElement | null;
-        if (t?.closest("button, a, [role='button'], [tabindex]")) return;
-        e.preventDefault();
-        usePlaybackStore.getState().toggle();
-      }
-    };
-    // On window blur (e.g. Alt+Tab away) drop focus from whatever control
-    // was last clicked, so returning to the app doesn't leave a "ghost"
-    // focused button that Space/Enter would re-trigger.
-    const onWindowBlur = () => {
-      const el = document.activeElement as HTMLElement | null;
-      if (el && !isEditableTarget(el)) el.blur?.();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("blur", onWindowBlur);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("blur", onWindowBlur);
-    };
-  }, []);
-}
 
 export function AppShell({ children }: { children: ReactNode }) {
   useAudioEngine();
@@ -111,6 +73,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   useLastfmScrobbler();
   const mode = useLayoutStore((s) => s.mode);
   const setMode = useLayoutStore((s) => s.setMode);
+  // Each layout renders its own queue surface; close the shared flag on a
+  // switch so the new slot doesn't inherit an open queue.
+  useEffect(() => {
+    useQueuePanelStore.getState().setOpen(false);
+  }, [mode]);
   const sidebarWidth = useLayoutStore((s) => s.sidebarWidth);
   const playerWidth = useLayoutStore((s) => s.playerWidth);
   const background = useSettingsStore((s) => s.background);
@@ -282,6 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <FullscreenPlayer />
           <WindowResizeHandles disabled={IS_MAC} />
           <SettingsDialog />
+          <ShortcutsDialog />
           <PremiumGateDialog />
           <ChannelPickerDialog />
           <WhatsNewDialog />

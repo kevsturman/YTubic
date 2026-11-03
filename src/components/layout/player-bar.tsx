@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { usePlayerCoverDrag } from "@/lib/player-drag";
 import { openFullscreen } from "@/lib/store/fullscreen";
 import { usePlaybackStore, currentTrack } from "@/lib/store/playback";
+import { useQueuePanelStore } from "@/lib/store/queue-panel";
 import { useScrubStore } from "@/lib/store/scrub";
 import {
   useTrackSourceStore,
@@ -470,7 +471,9 @@ export function PlayerBar({
   // target so its text follows the thumb instead of waiting for release.
   const scrub = useScrubStore((s) => s.scrub);
   const setScrub = useScrubStore((s) => s.setScrub);
-  const [queueOpen, setQueueOpen] = useState(false);
+  const queueOpen = useQueuePanelStore((s) => s.open);
+  const setQueueOpen = useQueuePanelStore((s) => s.setOpen);
+  const toggleQueue = useQueuePanelStore((s) => s.toggle);
   const [compactControls, setCompactControls] = useState(false);
   const playerRef = useRef<HTMLElement>(null);
   const iTunesCover = useITunesCover(track);
@@ -780,7 +783,7 @@ export function PlayerBar({
           <LyricsSourceButton state={lyricsState} />
           <QueueToggleButton
             open={queueOpen}
-            onToggle={() => setQueueOpen((v) => !v)}
+            onToggle={toggleQueue}
           />
           <VolumeControl compact={compactControls} />
         </div>

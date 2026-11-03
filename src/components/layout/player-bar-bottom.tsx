@@ -31,7 +31,7 @@ import { Thumbnail } from "@/components/shared/thumbnail";
 import { LikeDislikeButtons } from "@/components/shared/like-buttons";
 import { ArtistLinks } from "@/components/shared/artist-links";
 import { QueuePopover } from "@/components/layout/queue-panel";
-import { openFullscreen } from "@/lib/store/fullscreen";
+import { openFullscreen, useFullscreenStore } from "@/lib/store/fullscreen";
 import {
   LyricsBody,
   LyricsSourceButton,
@@ -82,6 +82,9 @@ export function PlayerBarBottom() {
   const seek = usePlaybackStore((s) => s.seek);
   const setShuffle = usePlaybackStore((s) => s.setShuffle);
   const cycleRepeat = usePlaybackStore((s) => s.cycleRepeat);
+  // The full-screen player mounts its own queue popover over this one.
+  // Hand the shared open flag to whichever surface is on top.
+  const fullscreenOpen = useFullscreenStore((s) => s.open);
 
   // Shared rather than local: the lyrics panel reads the live drag
   // target so its text follows the thumb instead of waiting for release.
@@ -263,7 +266,7 @@ export function PlayerBarBottom() {
         <div className="flex flex-1 items-center justify-end gap-0.5">
           {track ? <LikeDislikeButtons videoId={track.videoId} track={track} /> : null}
           <LyricsPopover state={lyricsState} />
-          <QueuePopover />
+          <QueuePopover active={!fullscreenOpen} />
           <VolumeControl direction="vertical" />
           <PlayerMoreMenu track={track} />
         </div>

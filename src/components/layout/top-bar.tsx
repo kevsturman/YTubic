@@ -10,6 +10,7 @@ import {
   IconDeviceDesktopFilled,
   IconExternalLink,
   IconInfoCircleFilled,
+  IconKeyboard,
   IconLayoutBottombarFilled,
   IconLayoutFilled,
   IconLayoutSidebarRightFilled,
@@ -54,6 +55,7 @@ import { Input } from "@/components/ui/input";
 import { useLayoutStore, type LayoutMode } from "@/lib/store/layout";
 import { IS_MAC } from "@/lib/platform";
 import { openSettings } from "@/lib/store/settings-dialog";
+import { openShortcuts } from "@/lib/store/shortcuts-dialog";
 import { AboutDialog } from "@/components/layout/about-dialog";
 
 // Caption-bar nav buttons get just an icon-color shift on hover —
@@ -159,6 +161,10 @@ export function TopBar() {
               <DropdownMenuItem onSelect={() => setReportOpen(true)}>
                 <IconBugFilled />
                 Report Issue
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => openShortcuts()}>
+                <IconKeyboard />
+                Keyboard shortcuts
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setAboutOpen(true)}>
                 <IconInfoCircleFilled />

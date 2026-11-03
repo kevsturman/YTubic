@@ -30,6 +30,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArtworkOutline } from "@/components/shared/artwork-outline";
 import { Thumbnail } from "@/components/shared/thumbnail";
 import { usePlaybackStore, currentTrack } from "@/lib/store/playback";
+import { useQueuePanelStore } from "@/lib/store/queue-panel";
 import { cn } from "@/lib/utils";
 
 function formatDuration(seconds?: number): string {
@@ -364,9 +365,27 @@ export function QueueToggleButton({
  * symmetrically around it (Radix's collision detection slides it left
  * if the right edge would overflow the viewport). Fixed 28rem×28rem.
  */
-export function QueuePopover({ className }: { className?: string }) {
+export function QueuePopover({
+  className,
+  active = true,
+}: {
+  className?: string;
+  /** False when another queue surface (e.g. full-screen) owns the `Q`
+   *  shortcut — lets the two popovers share one open flag without both
+   *  rendering. */
+  active?: boolean;
+}) {
+  const open = useQueuePanelStore((s) => s.open);
+  const setOpen = useQueuePanelStore((s) => s.setOpen);
+  const shown = active && open;
+
   return (
-    <Popover>
+    <Popover
+      open={shown}
+      onOpenChange={(next) => {
+        if (active) setOpen(next);
+      }}
+    >
       <Tooltip>
         <TooltipTrigger asChild>
           <PopoverTrigger asChild>
