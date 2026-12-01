@@ -313,6 +313,7 @@ const HeaderActions = memo(function HeaderActions({
     <>
       {config.onPlay ? (
         <Button
+          data-link-hint
           onClick={config.onPlay}
           className="bg-brand text-white hover:bg-brand/90"
         >
@@ -321,7 +322,11 @@ const HeaderActions = memo(function HeaderActions({
         </Button>
       ) : null}
       {config.onShuffle ? (
-        <Button variant="outline" onClick={config.onShuffle}>
+        <Button
+          data-link-hint
+          variant="outline"
+          onClick={config.onShuffle}
+        >
           <ShuffleIcon />
           Shuffle
         </Button>

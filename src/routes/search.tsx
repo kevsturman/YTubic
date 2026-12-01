@@ -166,6 +166,7 @@ function FilterChip({
   return (
     <button
       type="button"
+      data-link-hint
       onClick={() =>
         navigate({ search: (s) => ({ ...s, filter }), replace: true })
       }
