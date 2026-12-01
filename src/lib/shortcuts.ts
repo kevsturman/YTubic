@@ -5,6 +5,7 @@ import { useFullscreenStore } from "@/lib/store/fullscreen";
 import { openLinkHints } from "@/lib/store/link-hints";
 import { useQueuePanelStore } from "@/lib/store/queue-panel";
 import { openShortcuts } from "@/lib/store/shortcuts-dialog";
+import { openVolumeDialog } from "@/lib/store/volume-dialog";
 import { IS_MAC } from "@/lib/platform";
 import {
   resolveShortcut,
@@ -52,6 +53,9 @@ export function runShortcut(action: ShortcutAction, navigate: NavigateFn): void 
       break;
     case "volume-down":
       playback.setVolume(Math.max(0, playback.volume - VOLUME_STEP));
+      break;
+    case "volume-dialog":
+      openVolumeDialog();
       break;
     case "mute":
       playback.toggleMute();
@@ -177,6 +181,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: ["←", "→"], label: "Seek back / forward 5s" },
       { keys: ["Shift + ←", "Shift + →"], label: "Previous / next track" },
       { keys: ["↑", "↓"], label: "Volume up / down" },
+      { keys: [`${MOD} L`], label: "Open volume control" },
       { keys: ["M"], label: "Mute" },
       { keys: ["S"], label: "Shuffle" },
       { keys: ["R"], label: "Cycle repeat" },

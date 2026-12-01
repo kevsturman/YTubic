@@ -29,6 +29,7 @@ import { useGlobalShortcuts } from "@/lib/shortcuts";
 import { FullscreenPlayer } from "@/components/layout/fullscreen-player";
 import { LinkHints } from "@/components/layout/link-hints";
 import { ShortcutsDialog } from "@/components/layout/shortcuts-dialog";
+import { VolumeDialog } from "@/components/layout/volume-dialog";
 import { useCacheAutoClean } from "@/lib/cache-cleanup";
 import { usePlaybackNotifications } from "@/lib/playback-notifications";
 import { useLastfmScrobbler } from "@/lib/lastfm-scrobbler";
@@ -252,6 +253,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <WindowResizeHandles disabled={IS_MAC} />
           <SettingsDialog />
           <ShortcutsDialog />
+          <VolumeDialog />
           <PremiumGateDialog />
           <ChannelPickerDialog />
           <WhatsNewDialog />

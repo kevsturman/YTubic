@@ -10,6 +10,7 @@ export type ShortcutAction =
   | "next"
   | "volume-up"
   | "volume-down"
+  | "volume-dialog"
   | "mute"
   | "shuffle"
   | "repeat"
@@ -62,6 +63,8 @@ export function resolveShortcut(
       case "k":
       case "f":
         return "search";
+      case "l":
+        return "volume-dialog";
       case "1":
         return "nav-home";
       case "2":

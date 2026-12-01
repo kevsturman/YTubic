@@ -64,6 +64,9 @@ describe("resolveShortcut", () => {
     expect(resolveShortcut(mac, ctx())).toBe("search");
     expect(resolveShortcut(win, ctx())).toBe("search");
     expect(resolveShortcut(key("f", { metaKey: true }), ctx())).toBe("search");
+    expect(resolveShortcut(key("l", { metaKey: true }), ctx())).toBe(
+      "volume-dialog",
+    );
 
     expect(resolveShortcut(key("1", { metaKey: true }), ctx())).toBe("nav-home");
     expect(resolveShortcut(key("2", { metaKey: true }), ctx())).toBe(
