@@ -27,6 +27,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAudioEngine } from "@/lib/audio-engine";
 import { useGlobalShortcuts } from "@/lib/shortcuts";
 import { FullscreenPlayer } from "@/components/layout/fullscreen-player";
+import { LinkHints } from "@/components/layout/link-hints";
 import { ShortcutsDialog } from "@/components/layout/shortcuts-dialog";
 import { useCacheAutoClean } from "@/lib/cache-cleanup";
 import { usePlaybackNotifications } from "@/lib/playback-notifications";
@@ -247,6 +248,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <DragSnapOverlay />
           <FullscreenPlayer />
+          <LinkHints />
           <WindowResizeHandles disabled={IS_MAC} />
           <SettingsDialog />
           <ShortcutsDialog />

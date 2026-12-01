@@ -332,6 +332,7 @@ export function ShelfCard({ item, className }: Props) {
           <button
             type="button"
             className={cn(CARD_CLASS, className)}
+            data-link-hint
             onClick={() => usePlaybackStore.getState().playNow(asSong)}
           >
             {body}
@@ -358,6 +359,7 @@ export function ShelfCard({ item, className }: Props) {
       <button
         type="button"
         className={cn(CARD_CLASS, className)}
+        data-link-hint
         onClick={() => usePlaybackStore.getState().playNow(item)}
       >
         {body}

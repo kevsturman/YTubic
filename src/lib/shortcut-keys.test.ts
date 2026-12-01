@@ -30,7 +30,7 @@ describe("resolveShortcut", () => {
     expect(resolveShortcut(key("m"), ctx())).toBe("mute");
     expect(resolveShortcut(key("S"), ctx())).toBe("shuffle");
     expect(resolveShortcut(key("r"), ctx())).toBe("repeat");
-    expect(resolveShortcut(key("f"), ctx())).toBe("fullscreen");
+    expect(resolveShortcut(key("f"), ctx())).toBe("hints");
     expect(resolveShortcut(key("q"), ctx())).toBe("queue");
   });
 
@@ -53,6 +53,9 @@ describe("resolveShortcut", () => {
     expect(
       resolveShortcut(key("ArrowRight", { shiftKey: true }), onControl),
     ).toBe("next");
+    expect(
+      resolveShortcut(key("F", { shiftKey: true }), ctx()),
+    ).toBe("fullscreen");
   });
 
   it("maps modifier chords for search and navigation", () => {

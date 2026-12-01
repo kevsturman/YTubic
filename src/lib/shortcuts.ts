@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { usePlaybackStore, currentTrack } from "@/lib/store/playback";
 import { useFullscreenStore } from "@/lib/store/fullscreen";
+import { openLinkHints } from "@/lib/store/link-hints";
 import { useQueuePanelStore } from "@/lib/store/queue-panel";
 import { openShortcuts } from "@/lib/store/shortcuts-dialog";
 import { IS_MAC } from "@/lib/platform";
@@ -69,6 +70,9 @@ export function runShortcut(action: ShortcutAction, navigate: NavigateFn): void 
       fullscreen.setOpen(!fullscreen.open);
       break;
     }
+    case "hints":
+      openLinkHints();
+      break;
     case "queue":
       useQueuePanelStore.getState().toggle();
       break;
@@ -176,7 +180,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: ["M"], label: "Mute" },
       { keys: ["S"], label: "Shuffle" },
       { keys: ["R"], label: "Cycle repeat" },
-      { keys: ["F"], label: "Full-screen now playing" },
+      { keys: ["Shift + F"], label: "Full-screen now playing" },
       { keys: ["Q"], label: "Queue" },
     ],
   },
@@ -189,6 +193,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
         label: "Home · Explore · Search · Library",
       },
       { keys: [`${MOD} B`], label: "Toggle sidebar" },
+      { keys: ["F"], label: "Link hints" },
     ],
   },
   {

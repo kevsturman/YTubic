@@ -444,6 +444,7 @@ const TrackRow = memo(function TrackRow({
     <li
       data-videoid={t.id}
       data-selected={selected || undefined}
+      data-link-hint
       style={{ gridTemplateColumns: gridTemplate }}
       className={cn(
         // outline-none: a Shift held down counts as keyboard input to

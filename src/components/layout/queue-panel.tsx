@@ -494,6 +494,7 @@ function QueueRow({
       role="button"
       tabIndex={0}
       draggable={draggable}
+      data-link-hint
       onClick={onActivate}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {

@@ -463,6 +463,7 @@ function TopResultHero({
       <button
         type="button"
         aria-label={`Play ${item.title}`}
+        data-link-hint
         onClick={() => usePlaybackStore.getState().playNow(item)}
         className={cn(overlayCls, "cursor-pointer")}
       />

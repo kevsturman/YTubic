@@ -14,6 +14,7 @@ export type ShortcutAction =
   | "shuffle"
   | "repeat"
   | "fullscreen"
+  | "hints"
   | "queue"
   | "search"
   | "nav-home"
@@ -79,6 +80,7 @@ export function resolveShortcut(
   // handled before the plain-letter table.
   if (shift) {
     if (key === "?") return "help";
+    if (key.toLowerCase() === "f") return "fullscreen";
     if (key === "ArrowLeft") return "prev";
     if (key === "ArrowRight") return "next";
     return null;
@@ -110,7 +112,7 @@ export function resolveShortcut(
     case "r":
       return "repeat";
     case "f":
-      return "fullscreen";
+      return "hints";
     case "q":
       return "queue";
     default:
